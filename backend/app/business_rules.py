@@ -571,6 +571,28 @@ PERSONA_DESC = {
     "技术专家组": "负责井巷设计审核、通风系统核定、设备检测和闭坑审查",
 }
 
+# 岗位级业务入口：不属于18个通用模块，但需要明确归属到某个岗位。
+# 技术专家组通过这里进入环评代核，给达标复测材料登记复核权限并出具受理意见。
+PERSONA_WORKFLOWS = {
+    "技术专家组": [
+        {
+            "key": "eia_acceptance",
+            "name": "环评代核",
+            "path": "/eia_acceptance",
+            "desc": "给达标复测材料登记带矿山和监测因子归属的复核权限，由受托人出具环评受理意见，交闭坑审查办理本矿前置核验。",
+        },
+    ],
+}
+
+
+def persona_workflows(persona: str) -> list[dict[str, str]]:
+    """获取指定岗位的业务入口（含不属于18个通用模块的流程入口）。"""
+    return PERSONA_WORKFLOWS.get(persona, [])
+
+
+def check_workflow_access(persona: str, workflow: str) -> bool:
+    return any(item["key"] == workflow for item in persona_workflows(persona))
+
 
 def persona_modules(persona: str) -> list[str]:
     """获取指定岗位可访问的模块列表。"""

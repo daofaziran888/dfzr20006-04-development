@@ -156,12 +156,18 @@ def persona_modules(persona: str = Query(..., description="安监员|矿长|技�
         "desc": br.PERSONA_DESC.get(persona, ""),
         "modules": modules,
         "count": len(modules),
+        "workflows": br.persona_workflows(persona),
     }
 
 
 @router.get("/persona-check")
 def persona_check(persona: str = Query(...), module: str = Query(...)):
-    has_access = br.check_persona_access(persona, module)
+    # 既接受18个通用模块，也接受岗位业务入口（如 eia_acceptance），
+    # 便于技术专家组从自己的入口办理环评代核。
+    has_access = (
+        br.check_persona_access(persona, module)
+        or br.check_workflow_access(persona, module)
+    )
     return {"persona": persona, "module": module, "access": has_access}
 
 

@@ -69,6 +69,27 @@ npm run dev
 | 闭坑审查 | `closure_audit` | 闭坑方案 | 闭坑范围、回填方案、复垦面积 |
 | 物资供应 | `supply_chain` | 物资申请 | 物资名称、规格型号、申请数量 |
 
+## 环评代核（技术专家组入口）
+
+技术专家组在 `技术专家组 → 环评代核`（前端 `/eia_acceptance`）办理达标复测材料的
+环评代核，不在18个通用模块里另开模块，避免改变看板与岗位模块契约。
+后端逻辑在 `backend/app/services/eia_acceptance.py`，接口前缀 `/api/eia/`。
+
+- **复核权限**：`eia_delegation`，只对登记时的「矿山 + 监测因子 + 受托人」生效。
+  其他矿山、粉尘材料或非受托人签字一律驳回；权限撤销后在途提交作废，
+  且不得再给新批次代核。
+- **受理意见**：`eia_acceptance`，同一批次只采纳一份有效意见；第二名签字人
+  重复提交会记为「已替代」并返回原受理结果（`/api/eia/acceptances/lookup`）。
+  已采用的意见冻结签字人与委托范围（`委托范围` / `adopted_scope`）供追溯。
+  撤回后保留追溯，但闭坑采用结论转为「待重核」。
+- **闭坑前置核验**：`POST /api/eia/closures/{id}/verify` 实际核对矿山、监测因子、
+  授权人与签发资格，结论回写 `env_remediation`（环境影响补正待办）。
+  `closure_audit` 的「审核闭坑」动作在未通过前置核验前会被拒绝。
+- **补正待办**：`POST /api/eia/remediations/{id}/resubmit` 让缺件重新交验，
+  再次走前置核验。
+- **重开签字页**：`POST /api/eia/delegations/{id}/reopen` 只承接原矿山与监测因子，
+  生成独立批次，用于撤销后处理下一批；旧权限保持「已撤销」。
+
 ## 约定
 
 - 全部模块共享`frontend/src/views/WorkbenchView.vue|tsx`和一套资源路由。

@@ -8,6 +8,15 @@ from typing import Any
 
 from app.seed import SEED_ROWS
 
+# 辅助业务表：环评代核的权限、受理意见、补正待办等不列入18个通用模块，
+# 否则运营概览和健康检查的模块数会被这些流程表撑大。
+AUX_MODULES = frozenset({
+    "eia_delegation",
+    "eia_acceptance",
+    "eia_acceptance_attempt",
+    "env_remediation",
+})
+
 
 class Store:
     def __init__(self) -> None:
@@ -16,7 +25,7 @@ class Store:
         }
 
     def module_names(self) -> list[str]:
-        return sorted(self._tables)
+        return sorted(name for name in self._tables if name not in AUX_MODULES)
 
     def rows(self, module: str) -> list[dict[str, Any]]:
         return self._tables.setdefault(module, [])

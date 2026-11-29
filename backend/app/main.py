@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.routers import ROUTERS
 from app.routers.cross_module import router as cross_router
+from app.routers.eia_acceptance import router as eia_router
 from app.store import store
 
 app = FastAPI(title="矿山安全监察管理平台", version="1.0.0")
@@ -37,6 +38,9 @@ def overview() -> dict[str, object]:
 
 # 跨模块业务流程路由（必须放在模块路由之前，因其有固定 /api/cross/ 前缀）
 app.include_router(cross_router)
+
+# 环评代核与闭坑前置核验（/api/eia/...），同样必须先于通用模块路由注册。
+app.include_router(eia_router)
 
 # 资源路由含 /api/{module}，必须放在 health / overview 之后注册，
 # 否则固定路径会被动态路径抢先匹配。
